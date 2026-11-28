@@ -8,7 +8,7 @@ using UnityEngine;
 using Utilities;
 //hello help
 //How are you?fffff
-//i'm fine
+//ya ne fedor
 namespace Controller
 {
     public class BotController
