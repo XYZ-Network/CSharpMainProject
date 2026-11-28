@@ -5,6 +5,7 @@ using Model.Runtime;
 using UnityEngine;
 using Utilities;
 using View;
+using UnitBrains.Player;
 
 namespace Controller
 {
@@ -47,6 +48,10 @@ namespace Controller
             _runtimeModel.Stage = RuntimeModel.GameStage.ChooseUnit;
             _runtimeModel.Bases[RuntimeModel.PlayerId] = new MainBase(_settings.MainBaseMaxHp);
             _runtimeModel.Bases[RuntimeModel.BotPlayerId] = new MainBase(_settings.MainBaseMaxHp);
+            if (PlayerUnitCoordinator.Instance == null)
+            {
+                new PlayerUnitCoordinator(_runtimeModel, _timeUtil);
+            }
 
             _gameplayView.Reinitialize();
         }
