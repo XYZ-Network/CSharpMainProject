@@ -47,20 +47,32 @@ namespace UnitBrains.Player
         }
 
 
-        // public override Vector2Int GetNextStep()
-        // {
-        //     if (unreachableTargets.Count > 0 && !IsTargetInRange(unreachableTargets[0]))
-        //     {
-        //         return unit.Pos.CalcNextStepTowards(unreachableTargets[0]);
-        //     }
-        //     else
-        //     {
-        //         return unit.Pos;
-        //     }
-        // }
+        public override Vector2Int GetNextStep()
+        {
+            if (HasTargetsInRange())
+                return unit.Pos;
 
+            if (unreachableTargets.Count > 0 && !IsTargetInRange(unreachableTargets[0]))
+            {
+                var targetPath = new SmartPath(runtimeModel, unit.Pos, unreachableTargets[0]);
+                Vector2Int nextStep = targetPath.GetNextStepFrom(unit.Pos);
+
+                if (nextStep != unit.Pos)
+                    return nextStep;
+            }
+
+            if (Coordinator != null)
+            {
+                var path = new SmartPath(runtimeModel, unit.Pos, Coordinator.RecommendTargetPosition);
+                return path.GetNextStepFrom(unit.Pos);
+            }
+
+            return base.GetNextStep();
+        }
         protected override List<Vector2Int> SelectTargets()
         {
+            if (TryGetRecommendTarget(out Vector2Int targetPosition))
+                return new List<Vector2Int> { targetPosition };
             ///////////////////////////////////////
             // Homework 1.4 (1st block, 4rd module)
             ///////////////////////////////////////
