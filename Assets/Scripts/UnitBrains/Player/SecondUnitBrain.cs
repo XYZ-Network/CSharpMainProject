@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using Model;
 using Model.Runtime.Projectiles;
+using System.Collections.Generic;
 using UnityEngine;
+using Utilities;
 
 namespace UnitBrains.Player
 {
@@ -35,7 +37,15 @@ namespace UnitBrains.Player
 
         public override Vector2Int GetNextStep()
         {
-            return base.GetNextStep();
+            if (_targetsToReach.Count == 0) //целей для движения нет - стоим
+            {
+                return unit.Pos;
+            }
+            if (GetReachableTargets().Contains(_targetsToReach[0])) //цель уже в зоне атаки - стоим
+            {
+                return unit.Pos;
+            }
+            return unit.Pos.CalcNextStepTowards(_targetsToReach[0]);
         }
 
         protected override List<Vector2Int> SelectTargets()
@@ -43,24 +53,49 @@ namespace UnitBrains.Player
             ///////////////////////////////////////
             // Homework 1.4 (1st block, 4rd module)
             ///////////////////////////////////////
-            List<Vector2Int> result = GetReachableTargets();
+            List<Vector2Int> result = new List<Vector2Int>();  //Цели, если которые можно атаковать сейчас
+            List<Vector2Int> allTarget = new List<Vector2Int>(GetAllTargets()); //Храним все цели которые нашли
+            List<Vector2Int> reachableTargets = GetReachableTargets(); //Цели в зоне атаки
+            var enemyBase = runtimeModel.RoMap.Bases[RuntimeModel.BotPlayerId]; //Координаты базы противника
+
+            _targetsToReach.Clear(); //Чистим старые цели
             float min = float.MaxValue;
             Vector2Int MinResult = Vector2Int.zero;
-            foreach (Vector2Int i in result)
+            foreach (Vector2Int i in allTarget)
 
                 if (DistanceToOwnBase(i) < min)
                 {
                     min = DistanceToOwnBase(i);
                     MinResult = i;
                 }
-            result.Clear();
+
             if (min != float.MaxValue)
             {
-                result.Add(MinResult);
+                if (reachableTargets.Contains(MinResult) == true) //Проверка можно ли атаковать выбранную цель сейчас
+                {
+                    result.Add(MinResult);
+                }
+                else
+                {
+                    _targetsToReach.Add(MinResult);
+                }
+            }
+            else //атака базы
+            {
+                if (reachableTargets.Contains(enemyBase) == true) 
+                {
+                    result.Add(enemyBase);
+                }
+                else
+                {
+                    _targetsToReach.Add(enemyBase);
+                }
             }
             return result;
             ///////////////////////////////////////
+
         }
+        private List<Vector2Int> _targetsToReach = new(); //цели к которым нужно идти,т.к. вне досягаемости
 
         public override void Update(float deltaTime, float time)
         {
@@ -88,5 +123,7 @@ namespace UnitBrains.Player
             _temperature += 1f;
             if (_temperature >= OverheatTemperature) _overheated = true;
         }
+
+        
     }
 }
