@@ -1,8 +1,9 @@
-﻿using Model; // Для RuntimeModel.PlayerId и BotPlayerId
+﻿using Model;
 using Model.Runtime.Projectiles;
 using System.Collections.Generic;
+using UnitBrains.Pathfinding;
 using UnityEngine;
-using UnityEngine.UIElements;
+using Utilities;
 
 namespace UnitBrains.Player
 {
@@ -15,7 +16,7 @@ namespace UnitBrains.Player
         private float _cooldownTime = 0f;
         private bool _overheated;
 
-        private Vector2Int? _targetToMove = null;
+        private List<Vector2Int> _targetsOutOfRange = new List<Vector2Int>();
 
         protected override void GenerateProjectiles(Vector2Int forTarget, List<BaseProjectile> intoList)
         {
@@ -41,15 +42,13 @@ namespace UnitBrains.Player
         protected override List<Vector2Int> SelectTargets()
         {
             List<Vector2Int> result = new List<Vector2Int>();
-            _targetToMove = null;
+            _targetsOutOfRange.Clear();
 
-            // А. Получаем все цели
             IEnumerable<Vector2Int> allTargets = GetAllTargets();
 
             float minDistance = float.MaxValue;
             Vector2Int bestTarget = Vector2Int.zero;
 
-            // Б. Ищем ближайшего к базе
             foreach (Vector2Int target in allTargets)
             {
                 float dist = DistanceToOwnBase(target);
@@ -62,25 +61,29 @@ namespace UnitBrains.Player
 
             if (minDistance != float.MaxValue)
             {
-                _targetToMove = bestTarget;
-
                 if (IsTargetInRange(bestTarget))
                 {
                     result.Add(bestTarget);
                 }
+                else
+                {
+                    _targetsOutOfRange.Add(bestTarget);
+                }
             }
             else
             {
-                // В. База противника. Берем ID базы врага
-                int enemyBaseId = RuntimeModel.PlayerId == 1 ? RuntimeModel.BotPlayerId : RuntimeModel.PlayerId;
-
-                // Используем runtimeModel (с маленькой буквы), как в родительском классе
-                Vector2Int enemyBase = runtimeModel.RoMap.Bases[enemyBaseId];
-                _targetToMove = enemyBase;
+                
+                int myId = (int)RuntimeModel.PlayerId;
+                int enemyId = myId == 0 ? 1 : 0;
+                Vector2Int enemyBase = runtimeModel.RoMap.Bases[enemyId];
 
                 if (IsTargetInRange(enemyBase))
                 {
                     result.Add(enemyBase);
+                }
+                else
+                {
+                    _targetsOutOfRange.Add(enemyBase);
                 }
             }
 
@@ -89,14 +92,18 @@ namespace UnitBrains.Player
 
         public override Vector2Int GetNextStep()
         {
-            // Если цели нет, идем как обычно
-            if (_targetToMove == null)
+            if (_targetsOutOfRange.Count > 0)
             {
-                return base.GetNextStep();
+                Vector2Int target = _targetsOutOfRange[0];
+
+                if (IsTargetInRange(target))
+                {
+                    return unit.Pos;
+                }
+
+                return unit.Pos.CalcNextStepTowards(target);
             }
 
-            // В остальных случаях доверяем движение родительскому классу.
-            // Он сам поведет юнита в сторону врага, а мы будем стрелять по выбранной цели.
             return base.GetNextStep();
         }
 
