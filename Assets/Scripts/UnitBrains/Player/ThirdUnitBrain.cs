@@ -31,7 +31,7 @@ namespace UnitBrains.Player
                 }
                 return; // Прерываем выполнение метода, чтобы не апдейтить _switchEndTime. Иначе переход не закончится.
             }
-            Mode expectedMode = IsTargetInRange(GetAssignedTarget()) ? Mode.Attacking : Mode.Moving; // Определяем в какой режим должен переключиться юнит. Если есть цель, то режим атаки в ином случае режим перемещения
+            Mode expectedMode = GetAssignedTargetIfInRange().Count > 0 ? Mode.Attacking : Mode.Moving;
 
             if (_currentMode != expectedMode) // Проверяем отличается ли текущий режим юнита от ожидаемого режима. 
             {
