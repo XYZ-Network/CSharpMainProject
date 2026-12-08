@@ -59,38 +59,25 @@ namespace UnitBrains.Player
             var enemyBase = runtimeModel.RoMap.Bases[RuntimeModel.BotPlayerId]; //Координаты базы противника
 
             _targetsToReach.Clear(); //Чистим старые цели
-            float min = float.MaxValue;
-            Vector2Int MinResult = Vector2Int.zero;
-            foreach (Vector2Int i in allTarget)
 
-                if (DistanceToOwnBase(i) < min)
-                {
-                    min = DistanceToOwnBase(i);
-                    MinResult = i;
-                }
-
-            if (min != float.MaxValue)
+            SortByDistanceToOwnBase(allTarget); //сортируем цели по расстоянию к базе
+            if (allTarget.Count == 0)
             {
-                if (reachableTargets.Contains(MinResult) == true) //Проверка можно ли атаковать выбранную цель сейчас
-                {
-                    result.Add(MinResult);
-                }
-                else
-                {
-                    _targetsToReach.Add(MinResult);
-                }
+                _targetsToReach.Add(enemyBase);
+                return result;
             }
-            else //атака базы
+            int targetCount = allTarget.Count;
+            if (targetCount > MaxTargets)
             {
-                if (reachableTargets.Contains(enemyBase) == true) 
-                {
-                    result.Add(enemyBase);
-                }
-                else
-                {
-                    _targetsToReach.Add(enemyBase);
-                }
+                targetCount = MaxTargets;
             }
+            int targetIndex = (_unitNumber - 1) % targetCount; //какую цель выберет юнит
+            Vector2Int selectedTarget = allTarget[targetIndex]; //получаем координатук выбранного врага
+            if (reachableTargets.Contains(selectedTarget)) //можем ли сейчас атаковать
+            {
+                result.Add(selectedTarget);
+            }
+            else _targetsToReach.Add(selectedTarget);
             return result;
             ///////////////////////////////////////
 
@@ -124,6 +111,10 @@ namespace UnitBrains.Player
             if (_temperature >= OverheatTemperature) _overheated = true;
         }
 
+        private static int _unitCounter = 0; //Счетчик
+        private int _unitNumber = ++ _unitCounter; //Храним номер юнита
+        private const int MaxTargets = 3; //Максимальное кол-во целей
         
+
     }
 }
