@@ -7,3 +7,6 @@ Logs
 Assembly-CSharp.csproj
 Assembly-CSharp-Editor.csproj
 CsharpMainProject.sln
+
+# Local VRChat avatar project; keep out of coursework
+/New Unity Project/

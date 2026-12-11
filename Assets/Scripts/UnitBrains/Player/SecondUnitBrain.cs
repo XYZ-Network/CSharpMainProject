@@ -1,6 +1,7 @@
 ﻿using Model;
 using Model.Runtime.Projectiles;
 using System.Collections.Generic;
+using System.Linq;
 using UnitBrains.Pathfinding;
 using UnityEngine;
 using Utilities;
@@ -16,7 +17,23 @@ namespace UnitBrains.Player
         private float _cooldownTime = 0f;
         private bool _overheated;
 
+        
+        private static int _unitCounter = 0;
+
+        private const int MaxPriority = 3;
+        private int _unitId;
         private List<Vector2Int> _targetsOutOfRange = new List<Vector2Int>();
+
+        
+        public SecondUnitBrain()
+        {
+            
+            _unitId = _unitCounter;
+            _unitCounter++;
+
+            
+            Debug.Log($"Мой юнт с ID: {_unitId}");
+        }
 
         protected override void GenerateProjectiles(Vector2Int forTarget, List<BaseProjectile> intoList)
         {
@@ -44,35 +61,21 @@ namespace UnitBrains.Player
             List<Vector2Int> result = new List<Vector2Int>();
             _targetsOutOfRange.Clear();
 
-            IEnumerable<Vector2Int> allTargets = GetAllTargets();
+            
+            List<Vector2Int> enemies = new List<Vector2Int>();
 
-            float minDistance = float.MaxValue;
-            Vector2Int bestTarget = Vector2Int.zero;
-
-            foreach (Vector2Int target in allTargets)
+            
+            foreach (var target in GetAllTargets())
             {
-                float dist = DistanceToOwnBase(target);
-                if (dist < minDistance)
+                if (runtimeModel.RoUnits.Any(u => u.Pos == target)) 
                 {
-                    minDistance = dist;
-                    bestTarget = target;
+                    enemies.Add(target);
                 }
             }
 
-            if (minDistance != float.MaxValue)
+            
+            if (enemies.Count == 0)
             {
-                if (IsTargetInRange(bestTarget))
-                {
-                    result.Add(bestTarget);
-                }
-                else
-                {
-                    _targetsOutOfRange.Add(bestTarget);
-                }
-            }
-            else
-            {
-                
                 int myId = (int)RuntimeModel.PlayerId;
                 int enemyId = myId == 0 ? 1 : 0;
                 Vector2Int enemyBase = runtimeModel.RoMap.Bases[enemyId];
@@ -85,6 +88,30 @@ namespace UnitBrains.Player
                 {
                     _targetsOutOfRange.Add(enemyBase);
                 }
+                return result;
+            }
+
+            
+            SortByDistanceToOwnBase(enemies);
+
+            int targetIndex = _unitId % MaxPriority;
+
+            
+            if (targetIndex >= enemies.Count)
+            {
+                targetIndex = enemies.Count - 1;
+            }
+
+            Vector2Int bestTarget = enemies[targetIndex];
+
+            
+            if (IsTargetInRange(bestTarget))
+            {
+                result.Add(bestTarget);
+            }
+            else
+            {
+                _targetsOutOfRange.Add(bestTarget);
             }
 
             return result;
