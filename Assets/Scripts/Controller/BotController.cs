@@ -11,7 +11,7 @@ using Utilities;
 //i'm fine
 namespace Controller
 {
-    public class BotController
+      public class BotController
     {
         private readonly TimeUtil _timeUtil;
         private readonly IReadOnlyRuntimeModel _runtimeModel;
