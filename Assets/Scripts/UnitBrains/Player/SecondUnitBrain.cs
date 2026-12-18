@@ -43,10 +43,20 @@ namespace UnitBrains.Player
             // Homework 1.4 (1st block, 4rd module)
             ///////////////////////////////////////
             List<Vector2Int> result = GetReachableTargets();
-            while (result.Count > 1)
+            Vector2Int closestTarget = result[0];
+            var minDistance = DistanceToOwnBase(closestTarget);
+            foreach (Vector2Int target in result)
             {
-                result.RemoveAt(result.Count - 1);
+                var distance = DistanceToOwnBase(target);
+
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    closestTarget = target;
+                }
             }
+            result.Clear();
+            result.Add(closestTarget);
             return result;
             ///////////////////////////////////////
         }
