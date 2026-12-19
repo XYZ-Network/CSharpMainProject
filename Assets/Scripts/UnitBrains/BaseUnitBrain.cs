@@ -19,8 +19,16 @@ namespace UnitBrains
         
         protected Unit unit { get; private set; }
         protected IReadOnlyRuntimeModel runtimeModel => ServiceLocator.Get<IReadOnlyRuntimeModel>();
-        private BaseUnitPath _activePath = null;
-        
+        protected BaseUnitPath _activePath = null;
+
+        private static int _nextBrainId;
+        protected readonly int BrainId;
+
+        protected BaseUnitBrain()
+        {
+            BrainId = _nextBrainId++;
+        }
+
         private readonly Vector2[] _projectileShifts = new Vector2[]
         {
             new (0f, 0f),

@@ -75,6 +75,13 @@ namespace UnitBrains.Player
 
         public override Vector2Int GetNextStep()
         {
+            var coordinator = Coordinator;
+            if (coordinator.HasRecommendation)
+            {
+                var personalPoint = GetPersonalPoint(coordinator.RecommendedPoint);
+                return GetNextStepTowardsPoint(personalPoint);
+            }
+
             //Если список целей пустой — стоим на месте
             if (_targetsToGoTo.Count == 0)
             {
@@ -102,6 +109,14 @@ namespace UnitBrains.Player
 
         protected override List<Vector2Int> SelectTargets()
         {
+            var coordinator = Coordinator;
+            if (coordinator.HasRecommendation && IsRecommendedTargetInRange(2f))
+            {
+                _targetsToGoTo.Clear();
+                _targetsToGoTo.Add(coordinator.RecommendedTarget);
+                return new List<Vector2Int> { coordinator.RecommendedTarget };
+            }
+
             //Создаём пустой список для результата
             List<Vector2Int> result = new List<Vector2Int>();
 
