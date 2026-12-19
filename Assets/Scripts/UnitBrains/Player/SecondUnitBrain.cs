@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using Model;
 using Model.Runtime.Projectiles;
+using System.Collections.Generic;
 using UnityEngine;
+using Utilities;
 
 namespace UnitBrains.Player
 {
@@ -19,14 +21,31 @@ namespace UnitBrains.Player
             ///////////////////////////////////////
             // Homework 1.3 (1st block, 3rd module)
             ///////////////////////////////////////           
-            var projectile = CreateProjectile(forTarget);
-            AddProjectileToList(projectile, intoList);
-            ///////////////////////////////////////
+            if (GetTemperature() >= OverheatTemperature)
+            {
+                return;
+            }
+            IncreaseTemperature();
+
+            for (int j = 0; j <= GetTemperature()-1 ; j++ )
+            {
+                var projectile = CreateProjectile(forTarget);
+                AddProjectileToList(projectile, intoList);
+            }
+              ///////////////////////////////////////
         }
 
         public override Vector2Int GetNextStep()
         {
-            return base.GetNextStep();
+            if (_targetsToReach.Count == 0) //целей для движения нет - стоим
+            {
+                return unit.Pos;
+            }
+            if (GetReachableTargets().Contains(_targetsToReach[0])) //цель уже в зоне атаки - стоим
+            {
+                return unit.Pos;
+            }
+            return unit.Pos.CalcNextStepTowards(_targetsToReach[0]);
         }
 
         protected override List<Vector2Int> SelectTargets()
@@ -34,14 +53,36 @@ namespace UnitBrains.Player
             ///////////////////////////////////////
             // Homework 1.4 (1st block, 4rd module)
             ///////////////////////////////////////
-            List<Vector2Int> result = GetReachableTargets();
-            while (result.Count > 1)
+            List<Vector2Int> result = new List<Vector2Int>();  //Цели, если которые можно атаковать сейчас
+            List<Vector2Int> allTarget = new List<Vector2Int>(GetAllTargets()); //Храним все цели которые нашли
+            List<Vector2Int> reachableTargets = GetReachableTargets(); //Цели в зоне атаки
+            var enemyBase = runtimeModel.RoMap.Bases[RuntimeModel.BotPlayerId]; //Координаты базы противника
+
+            _targetsToReach.Clear(); //Чистим старые цели
+
+            SortByDistanceToOwnBase(allTarget); //сортируем цели по расстоянию к базе
+            if (allTarget.Count == 0)
             {
-                result.RemoveAt(result.Count - 1);
+                _targetsToReach.Add(enemyBase);
+                return result;
             }
+            int targetCount = allTarget.Count;
+            if (targetCount > MaxTargets)
+            {
+                targetCount = MaxTargets;
+            }
+            int targetIndex = (_unitNumber - 1) % targetCount; //какую цель выберет юнит
+            Vector2Int selectedTarget = allTarget[targetIndex]; //получаем координатук выбранного врага
+            if (reachableTargets.Contains(selectedTarget)) //можем ли сейчас атаковать
+            {
+                result.Add(selectedTarget);
+            }
+            else _targetsToReach.Add(selectedTarget);
             return result;
             ///////////////////////////////////////
+
         }
+        private List<Vector2Int> _targetsToReach = new(); //цели к которым нужно идти,т.к. вне досягаемости
 
         public override void Update(float deltaTime, float time)
         {
@@ -69,5 +110,11 @@ namespace UnitBrains.Player
             _temperature += 1f;
             if (_temperature >= OverheatTemperature) _overheated = true;
         }
+
+        private static int _unitCounter = 0; //Счетчик
+        private int _unitNumber = ++ _unitCounter; //Храним номер юнита
+        private const int MaxTargets = 3; //Максимальное кол-во целей
+        
+
     }
 }
