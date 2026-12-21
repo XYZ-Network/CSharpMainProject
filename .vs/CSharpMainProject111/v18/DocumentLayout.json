@@ -3,7 +3,7 @@
   "WorkspaceRootPath": "C:\\Users\\barce\\CSharpMainProject111\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{611D0770-8D9C-765C-71B1-024EB8B05A8C}|Root.csproj|c:\\users\\barce\\csharpmainproject111\\assets\\scripts\\unitbrains\\player\\secondunitbrain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{611D0770-8D9C-765C-71B1-024EB8B05A8C}|Root.csproj|C:\\Users\\barce\\CSharpMainProject111\\assets\\scripts\\unitbrains\\player\\secondunitbrain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{611D0770-8D9C-765C-71B1-024EB8B05A8C}|Root.csproj|solutionrelative:assets\\scripts\\unitbrains\\player\\secondunitbrain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -24,10 +24,11 @@
               "RelativeDocumentMoniker": "Assets\\Scripts\\UnitBrains\\Player\\SecondUnitBrain.cs",
               "ToolTip": "C:\\Users\\barce\\CSharpMainProject111\\Assets\\Scripts\\UnitBrains\\Player\\SecondUnitBrain.cs",
               "RelativeToolTip": "Assets\\Scripts\\UnitBrains\\Player\\SecondUnitBrain.cs",
-              "ViewState": "AgIAADEAAAAAAAAAAAAYwA8AAAAoAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAA1AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-09T08:17:50.005Z",
-              "EditorCaption": ""
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }

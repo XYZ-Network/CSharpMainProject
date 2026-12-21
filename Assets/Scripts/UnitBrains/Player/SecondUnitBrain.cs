@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Utilities;
 
-
 namespace UnitBrains.Player
 {
     public class SecondUnitBrain : DefaultPlayerUnitBrain
@@ -17,12 +16,15 @@ namespace UnitBrains.Player
         private float _cooldownTime = 0f;
         private bool _overheated;
 
+        private static int _counter = 0;
+        private int _unitNumber = _counter++;
+        private const int MaxTargets = 3;
+
         private List<Vector2Int> _unreachableTargets = new List<Vector2Int>();
 
         protected override void GenerateProjectiles(Vector2Int forTarget, List<BaseProjectile> intoList)
         {
             float overheatTemperature = OverheatTemperature;
-
             float temperature = GetTemperature();
 
             if (temperature >= overheatTemperature)
@@ -61,7 +63,6 @@ namespace UnitBrains.Player
         protected override List<Vector2Int> SelectTargets()
         {
             List<Vector2Int> result = new List<Vector2Int>(GetAllTargets());
-
             _unreachableTargets.Clear();
 
             if (result.Count == 0)
@@ -70,27 +71,19 @@ namespace UnitBrains.Player
                 result.Add(runtimeModel.RoMap.Bases[enemyBaseId]);
             }
 
-            var closestTarget = result[0];
-            var closestDistance = DistanceToOwnBase(closestTarget);
+            SortByDistanceToOwnBase(result);
 
-            foreach (var target in result)
-            {
-                var distance = DistanceToOwnBase(target);
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTarget = target;
-                }
-            }
+            int targetIndex = _unitNumber % Mathf.Min(result.Count, MaxTargets);
+            var target = result[targetIndex];
 
             result.Clear();
-            if (IsTargetInRange(closestTarget))
+            if (IsTargetInRange(target))
             {
-                result.Add(closestTarget);
+                result.Add(target);
             }
             else
             {
-                _unreachableTargets.Add(closestTarget);
+                _unreachableTargets.Add(target);
             }
 
             return result;
